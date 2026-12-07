@@ -131,6 +131,7 @@ public:
 	}
 
 	void SendMIDIEventsToOutputs(bool sysexFirst = false);
+	bool SendShutdownMessagesDirect();
 
 private:
 	midi_Output* (*GetMidiOutput)(int idx);

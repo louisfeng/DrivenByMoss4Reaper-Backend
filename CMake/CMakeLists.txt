@@ -408,5 +408,7 @@ if(MSVC)
 endif()
 
 if(APPLE)
-    target_link_libraries(${PROJECT_NAME} ${COCOA_LIBRARY})
+    find_library(COREMIDI_LIBRARY CoreMIDI)
+    find_library(COREFOUNDATION_LIBRARY CoreFoundation)
+    target_link_libraries(${PROJECT_NAME} ${COCOA_LIBRARY} ${COREMIDI_LIBRARY} ${COREFOUNDATION_LIBRARY})
 endif()
