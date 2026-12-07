@@ -2,6 +2,8 @@
 // Licensed under LGPLv3 - http://www.gnu.org/licenses/lgpl-3.0.txt
 
 
+#include <chrono>
+#include <thread>
 #include "ReaDebug.h"
 #include "DrivenByMossSurface.h"
 
@@ -50,6 +52,9 @@ void DrivenByMossSurface::Shutdown()
 		// SysEx first: the controllers clear their displays with SysEx and then say goodbye with a short
 		// message. In queue order the goodbye would go out first and the keyboard would keep the old display.
 		this->SendMIDIEventsToOutputs(true);
+		// REAPER ends the process right after this callback, and the messages only reach the driver on its
+		// own thread. Without a short wait the last ones (the goodbye) are lost and the display keeps its tracks.
+		std::this_thread::sleep_for(std::chrono::milliseconds(400));
 	}
 	catch (...)
 	{
