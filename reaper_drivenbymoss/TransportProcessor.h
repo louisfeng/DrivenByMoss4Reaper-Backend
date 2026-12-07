@@ -126,8 +126,9 @@ public:
 
 		if (path.empty())
 		{
-			const double end = GetProjectLength(project);
-			SetEditCurPos2(project, SnapToGrid(project, value < end ? value : end), true, true);
+			// Not limited to the project length: with the clamp, an empty or short project cannot be moved
+			// past its last item, and every position request lands on its end (0 for an empty project).
+			SetEditCurPos2(project, SnapToGrid(project, value < 0.0 ? 0.0 : value), true, true);
 			return;
 		}
 
