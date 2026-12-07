@@ -130,7 +130,7 @@ public:
 		incomingMidiQueue64k.push(std::move(m));
 	}
 
-	void SendMIDIEventsToOutputs();
+	void SendMIDIEventsToOutputs(bool sysexFirst = false);
 
 private:
 	midi_Output* (*GetMidiOutput)(int idx);

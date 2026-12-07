@@ -47,7 +47,9 @@ void DrivenByMossSurface::Shutdown()
 		if (jvmManager)
 			jvmManager->ShutdownControllers();
 
-		this->SendMIDIEventsToOutputs();
+		// SysEx first: the controllers clear their displays with SysEx and then say goodbye with a short
+		// message. In queue order the goodbye would go out first and the keyboard would keep the old display.
+		this->SendMIDIEventsToOutputs(true);
 	}
 	catch (...)
 	{
@@ -234,15 +236,18 @@ void DrivenByMossSurface::SendMIDIEventsToJava()
 }
 
 
-void DrivenByMossSurface::SendMIDIEventsToOutputs()
+void DrivenByMossSurface::SendMIDIEventsToOutputs(bool sysexFirst)
 {
 	// Satisfy the C API
 	DISABLE_WARNING_ARRAY_POINTER_DECAY
 
 	// ---------- 3‑byte ----------
 	std::unique_ptr<Midi3> m3;
-	while ((m3 = this->outgoingMidiQueue3.pop()) != nullptr)
-		HandleShortMidi(m3->deviceId, m3->status, m3->data1, m3->data2);
+	if (!sysexFirst)
+	{
+		while ((m3 = this->outgoingMidiQueue3.pop()) != nullptr)
+			HandleShortMidi(m3->deviceId, m3->status, m3->data1, m3->data2);
+	}
 
 	// ---------- ≤ 1 024 ----------
 	std::unique_ptr<MidiSyx1k> m1k;
@@ -253,6 +258,13 @@ void DrivenByMossSurface::SendMIDIEventsToOutputs()
 	std::unique_ptr<MidiSyx64k> m64;
 	while ((m64 = this->outgoingMidiQueue64k.pop()) != nullptr)
 		HandleSysex(m64->deviceId, m64->data, m64->size);
+
+	// The short messages after the SysEx when asked to (on shutdown)
+	if (sysexFirst)
+	{
+		while ((m3 = this->outgoingMidiQueue3.pop()) != nullptr)
+			HandleShortMidi(m3->deviceId, m3->status, m3->data1, m3->data2);
+	}
 }
 
 
